@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h2>🧾 Receipt Details</h2>
+  <a href="/receipts" class="btn btn-outline">← Back to Receipts</a>
+</div>
+
+<div class="receipt-detail">
+
+  <!-- Header -->
+  <div class="receipt-detail-header">
+    <div>
+      <h3><%= receipt.receiptNumber %></h3>
+      <p>Date: <%= new Date(receipt.createdAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }) %></p>
+    </div>
+    <div class="receipt-actions">
+      <!-- Resend email form -->
+      <form action="/receipts/<%= receipt._id %>/resend" method="POST" style="display:inline">
+        <button type="submit" class="btn btn-sm">📧 Resend Email</button>
+      </form>
+      <!-- Delete form -->
+      <form action="/receipts/<%= receipt._id %>/delete" method="POST" style="display:inline">
+        <button type="submit" class="btn btn-sm btn-danger"
+          onclick="return confirm('Delete this receipt?')">🗑 Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customer Info -->
+  <div class="receipt-info">
+    <div>
+      <p><strong>Billed To:</strong></p>
+      <p><%= receipt.customerName %></p>
+      <p><%= receipt.customerEmail %></p>
+    </div>
+  </div>
+
+  <!-- Items Table -->
+  <table class="items-table">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Unit Price</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% receipt.items.forEach(item => { %>
+        <tr>
+          <td><%= item.name %></td>
+          <td><%= item.quantity %></td>
+          <td>₹<%= item.price.toFixed(2) %></td>
+          <td>₹<%= (item.quantity * item.price).toFixed(2) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3"><strong>Total</strong></td>
+        <td><strong>₹<%= receipt.totalAmount.toFixed(2) %></strong></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- Notes -->
+  <% if (receipt.notes) { %>
+    <div class="receipt-notes">
+      <strong>Notes:</strong>
+      <p><%= receipt.notes %></p>
+    </div>
+  <% } %>
+
+</div>
+
+<%- include('../partials/footer') %>

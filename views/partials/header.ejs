@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Receipt Generator</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/" class="logo">🧾 ReceiptGen</a>
+  <div class="nav-links">
+    <% if (user) { %>
+      <span>👤 <%= user.name %></span>
+      <a href="/receipts/new" class="btn btn-sm">+ New Receipt</a>
+      <a href="/receipts">My Receipts</a>
+      <a href="/logout">Logout</a>
+    <% } else { %>
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+    <% } %>
+  </div>
+</nav>
+
+<div class="container">
+  <!-- Flash messages -->
+  <% if (success && success.length) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+  <% if (error && error.length) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>

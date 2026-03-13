@@ -1,0 +1,115 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h2>🧾 Create New Receipt</h2>
+  <a href="/receipts" class="btn btn-outline">← Back</a>
+</div>
+
+<form action="/receipts" method="POST" class="receipt-form">
+
+  <!-- Customer Info -->
+  <div class="form-section">
+    <h3>Customer Details</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Customer Name</label>
+        <input type="text" name="customerName" required placeholder="John Doe" />
+      </div>
+      <div class="form-group">
+        <label>Customer Email <small>(receipt will be sent here)</small></label>
+        <input type="email" name="customerEmail" required placeholder="customer@example.com" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Items Section -->
+  <div class="form-section">
+    <h3>Items</h3>
+    <div id="items-container">
+      <!-- First item row (cannot be removed) -->
+      <div class="item-row">
+        <div class="form-group">
+          <label>Item Name</label>
+          <input type="text" name="itemName" required placeholder="Product name" />
+        </div>
+        <div class="form-group form-group-sm">
+          <label>Qty</label>
+          <input type="number" name="itemQty" required min="1" value="1" />
+        </div>
+        <div class="form-group form-group-sm">
+          <label>Price ($)</label>
+          <input type="number" name="itemPrice" required min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="form-group form-group-xs">
+          <label>&nbsp;</label>
+          <!-- First row has no remove button -->
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-outline btn-sm" id="add-item">+ Add Item</button>
+  </div>
+
+  <!-- Notes -->
+  <div class="form-section">
+    <h3>Notes (Optional)</h3>
+    <div class="form-group">
+      <textarea name="notes" rows="3" placeholder="Any additional notes..."></textarea>
+    </div>
+  </div>
+
+  <!-- Total Preview -->
+  <div class="total-preview">
+    <strong>Total: ₹<span id="total-display">0.00</span></strong>
+  </div>
+
+  <button type="submit" class="btn btn-full">💾 Save & Email Receipt</button>
+</form>
+
+<script>
+  // Dynamically add more item rows
+  document.getElementById('add-item').addEventListener('click', () => {
+    const container = document.getElementById('items-container');
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <div class="form-group">
+        <input type="text" name="itemName" required placeholder="Product name" />
+      </div>
+      <div class="form-group form-group-sm">
+        <input type="number" name="itemQty" required min="1" value="1" />
+      </div>
+      <div class="form-group form-group-sm">
+        <input type="number" name="itemPrice" required min="0" step="0.01" placeholder="0.00" />
+      </div>
+      <div class="form-group form-group-xs">
+        <button type="button" class="btn btn-sm btn-danger remove-item">✕</button>
+      </div>
+    `;
+    container.appendChild(row);
+    row.querySelector('.remove-item').addEventListener('click', () => {
+      row.remove();
+      updateTotal();
+    });
+    addInputListeners(row);
+  });
+
+  // Calculate and show total in real-time
+  function updateTotal() {
+    const qtys   = document.querySelectorAll('input[name="itemQty"]');
+    const prices = document.querySelectorAll('input[name="itemPrice"]');
+    let total = 0;
+    for (let i = 0; i < qtys.length; i++) {
+      total += (parseFloat(qtys[i].value) || 0) * (parseFloat(prices[i].value) || 0);
+    }
+    document.getElementById('total-display').textContent = total.toFixed(2);
+  }
+
+  function addInputListeners(container) {
+    container.querySelectorAll('input').forEach(inp => inp.addEventListener('input', updateTotal));
+  }
+
+  addInputListeners(document);
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <h2>📋 My Receipts</h2>
+  <a href="/receipts/new" class="btn">+ Create New Receipt</a>
+</div>
+
+<% if (receipts.length === 0) { %>
+  <div class="empty-state">
+    <p>No receipts yet. Create your first one!</p>
+    <a href="/receipts/new" class="btn">+ New Receipt</a>
+  </div>
+<% } else { %>
+  <div class="receipt-grid">
+    <% receipts.forEach(receipt => { %>
+      <div class="receipt-card">
+        <div class="receipt-card-header">
+          <span class="receipt-number"><%= receipt.receiptNumber %></span>
+          <span class="receipt-date"><%= new Date(receipt.createdAt).toLocaleDateString() %></span>
+        </div>
+        <div class="receipt-card-body">
+          <p><strong>Customer:</strong> <%= receipt.customerName %></p>
+          <p><strong>Email:</strong> <%= receipt.customerEmail %></p>
+          <p><strong>Items:</strong> <%= receipt.items.length %></p>
+          <p class="total"><strong>Total: ₹<%= receipt.totalAmount.toFixed(2) %></strong></p>
+        </div>
+        <div class="receipt-card-footer">
+          <a href="/receipts/<%= receipt._id %>" class="btn btn-sm">View</a>
+          <form action="/receipts/<%= receipt._id %>/delete" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-sm btn-danger"
+              onclick="return confirm('Delete this receipt?')">Delete</button>
+          </form>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>
